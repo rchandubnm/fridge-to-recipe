@@ -1,0 +1,146 @@
+:root {
+  --paper: #f3efe4;
+  --paper-dim: #e9e3d2;
+  --card: #fffdf8;
+  --ink: #2b2621;
+  --ink-soft: #6b6255;
+  --line: #d8cfb8;
+  --herb: #3f6b4f;
+  --herb-dim: #345a42;
+  --herb-tint: #e3ebe2;
+  --paprika: #b34632;
+  --paprika-tint: #f6e4de;
+  --butter: #d9a441;
+  --butter-tint: #f7ecd3;
+  --shadow: 0 1px 2px rgba(43, 38, 33, 0.06), 0 8px 24px rgba(43, 38, 33, 0.08);
+  --radius: 4px;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+}
+
+[data-theme="dark"] {
+  --paper: #1c1a17;
+  --paper-dim: #14120f;
+  --card: #24211c;
+  --ink: #ece6d9;
+  --ink-soft: #a49b89;
+  --line: #3c362c;
+  --herb: #6ba57f;
+  --herb-dim: #82bb96;
+  --herb-tint: #22302a;
+  --paprika: #e07a5f;
+  --paprika-tint: #3a2620;
+  --butter: #e0b95b;
+  --butter-tint: #382e19;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--herb);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+::selection {
+  background: var(--herb);
+  color: var(--card);
+}
+
+/* ---------- Scrollbars ---------- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 100px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-soft);
+}
+
+/* ---------- Subtle paper grain (tactile texture on card surfaces) ---------- */
+
+.grain {
+  position: relative;
+}
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+  border-radius: inherit;
+}
+[data-theme="dark"] .grain::before {
+  mix-blend-mode: overlay;
+  opacity: 0.06;
+}
