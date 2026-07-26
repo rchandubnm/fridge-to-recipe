@@ -18,7 +18,7 @@ Requires Node 18+.
 # 2. Backend
 cd server
 npm install
-cp .env.example .env      # then paste your key into .env
+cp .env.example .env      # keep the example file as-is; paste your real key only into server/.env
 npm run dev                # http://localhost:8787
 
 # 3. Frontend (new terminal)
@@ -34,6 +34,7 @@ Open `http://localhost:5173`. The Vite dev server proxies `/api/*` to the Expres
 ```bash
 cd client && npm run build   # outputs client/dist
 ```
+
 Serve `client/dist` as static files, and deploy `server/` (Render, Railway, Fly.io, a VPS, etc.) with `GROQ_API_KEY` set as an environment variable. Point the frontend's `/api` calls at the deployed server's URL (or keep them same-origin behind a reverse proxy).
 
 ## Advanced features (round 2)
@@ -70,7 +71,7 @@ Serve `client/dist` as static files, and deploy `server/` (Render, Railway, Fly.
 
 - No auth, no server-side persistence — recipe history lives in the browser's `localStorage` only, so it doesn't sync across devices.
 - The 45s upstream timeout is generous for a 70B model on Groq's fast inference, but a genuinely overloaded free-tier window could still time out — the retry button is the mitigation.
-- Ingredient parsing quality depends on the model; very sparse input ("stuff") still produces *a* recipe rather than refusing, per the assignment's intent, but it won't be a great one.
+- Ingredient parsing quality depends on the model; very sparse input ("stuff") still produces _a_ recipe rather than refusing, per the assignment's intent, but it won't be a great one.
 - No automated test suite included (out of scope for the ~8 hour budget) — validation was done by manual testing of the happy path, malformed-JSON path (by temporarily feeding the validator bad fixtures), and the missing-API-key path.
 
 ## AI-usage note
