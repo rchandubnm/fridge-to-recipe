@@ -1,3 +1,5 @@
+import Mascot from "./Mascot.jsx";
+
 const SHIMMER_ROWS = [
   { width: "62%", height: 22 },
   { width: "88%", height: 13 },
@@ -20,12 +22,8 @@ export default function LoadingTicket({ streamedText, onCancel }) {
     <div className="ticket ticket--loading">
       <div className="ticket__torn" aria-hidden="true" />
       <div className="ticket__body">
-        <div className="loading-stamp">
-          <span className="loading-stamp__dot" />
-          <span className="loading-stamp__dot" />
-          <span className="loading-stamp__dot" />
-          <span>printing your ticket…</span>
-        </div>
+        <Mascot pose="thinking" size={72} className="loading-mascot" />
+        <p className="loading-caption mono">rattling the spice rack…</p>
 
         {!hasContent ? (
           <div className="shimmer-block" aria-hidden="true">

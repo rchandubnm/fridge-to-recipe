@@ -1,27 +1,34 @@
+import { matchActionIcon } from "../lib/actionIconMatch.js";
+import Sticker from "./Sticker.jsx";
+import StickerIcon from "./StickerIcon.jsx";
+
 export default function StepsList({ steps, checked, onToggle }) {
   return (
-    <ol className="steps" aria-label="Steps">
+    <ol className="process" aria-label="Cooking steps">
       {steps.map((step, i) => {
         const isChecked = Boolean(checked[step.id]);
+        const iconKey = matchActionIcon(step.instruction);
         return (
-          <li
-            key={step.id}
-            className={`steps__item${isChecked ? " steps__item--checked" : ""}`}
-            style={{ "--stagger": i }}
-          >
+          <li key={step.id} className="process__item" style={{ "--stagger": i }}>
             <button
               type="button"
-              className="steps__marker"
+              className={`process-card${isChecked ? " process-card--done" : ""}`}
               onClick={() => onToggle(step.id)}
               aria-pressed={isChecked}
-              aria-label={isChecked ? `Mark step ${i + 1} incomplete` : `Mark step ${i + 1} complete`}
             >
-              {isChecked ? "✓" : i + 1}
+              <span className="process-card__index mono">{String(i + 1).padStart(2, "0")}</span>
+              <Sticker seed={step.id} size={52} delay={i * 70} className="sticker--interactive process-card__sticker">
+                <StickerIcon name={iconKey} />
+              </Sticker>
+              {isChecked && (
+                <span className="process-card__done-badge" aria-hidden="true">
+                  ✓
+                </span>
+              )}
+              <p className="process-card__text">{step.instruction}</p>
+              {step.timerMinutes && <span className="process-card__timer mono">⏱ {step.timerMinutes} min</span>}
             </button>
-            <div className="steps__content">
-              <p>{step.instruction}</p>
-              {step.timerMinutes && <span className="steps__timer mono">⏱ {step.timerMinutes} min</span>}
-            </div>
+            {i < steps.length - 1 && <span className="process__connector" aria-hidden="true" />}
           </li>
         );
       })}

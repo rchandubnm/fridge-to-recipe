@@ -1,13 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import IngredientInput from "./components/IngredientInput.jsx";
 import LoadingTicket from "./components/LoadingTicket.jsx";
 import ErrorState from "./components/ErrorState.jsx";
 import EmptyState from "./components/EmptyState.jsx";
+import RecipeVariationPicker from "./components/RecipeVariationPicker.jsx";
 import RecipeTicket from "./components/RecipeTicket.jsx";
 import HistoryDrawer from "./components/HistoryDrawer.jsx";
 import ThemeToggle from "./components/ThemeToggle.jsx";
 import ShortcutsModal from "./components/ShortcutsModal.jsx";
 import ToastStack from "./components/ToastStack.jsx";
+import Logo from "./components/Logo.jsx";
+import ProviderBadge from "./components/ProviderBadge.jsx";
+import AnimatedBackground from "./components/AnimatedBackground.jsx";
 import { showToast } from "./lib/toast.js";
 import { useRecipeGeneration } from "./hooks/useRecipeGeneration.js";
 import { loadSessions, saveSession, deleteSession } from "./lib/sessions.js";
@@ -23,10 +27,13 @@ export default function App() {
   const {
     status,
     streamedText,
+    variations,
     recipe,
     error,
     generate,
     refine,
+    selectVariation,
+    backToVariations,
     cancel,
     loadRecipe,
     undo,
@@ -42,6 +49,7 @@ export default function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [lastInputs, setLastInputs] = useState({ ingredientsText: "", dietaryNote: "" });
+  const [lastTitle, setLastTitle] = useState(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -58,16 +66,30 @@ export default function App() {
     }
   }, [status, recipe]);
 
-  // Servings should reset to the model's base only on a brand-new recipe,
-  // not on every refinement (so scaling choices survive edits).
-  const [lastTitle, setLastTitle] = useState(null);
+  // Servings persist across refinements deliberately (so scaling choices
+  // survive an edit) — only reset to the model's base on a genuinely new
+  // dish, approximated by a title change.
   useEffect(() => {
     if (status === "done" && recipe && recipe.title !== lastTitle) {
       setServings(recipe.servings);
-      setChecked({});
       setLastTitle(recipe.title);
     }
   }, [status, recipe, lastTitle]);
+
+  // Checked state is a different story: ingredient/step ids are reassigned
+  // positionally by the server on every validation pass (ing-0, ing-1, ...),
+  // not stable across a refine. A refine that keeps the same title (e.g.
+  // "swap chicken for tofu") would otherwise leave old checkmarks pointing
+  // at whatever ingredient now happens to occupy that position — tofu
+  // showing as already-checked because chicken used to be at that index.
+  // So this resets on every distinct recipe object, not just a title change.
+  const lastRecipeRef = useRef(null);
+  useEffect(() => {
+    if (status === "done" && recipe && recipe !== lastRecipeRef.current) {
+      setChecked({});
+      lastRecipeRef.current = recipe;
+    }
+  }, [status, recipe]);
 
   const handleGenerate = useCallback(
     (ingredientsText, dietaryNote) => {
@@ -94,6 +116,14 @@ export default function App() {
       handleRefine(`Swap ${swap.ingredientName} for ${swap.suggestion}.`);
     },
     [handleRefine]
+  );
+
+  const handleSelectVariation = useCallback(
+    (chosen) => {
+      selectVariation(chosen);
+      showToast(`Cooking up: ${chosen.title}`);
+    },
+    [selectVariation]
   );
 
   const toggleIngredient = useCallback((id) => setChecked((c) => ({ ...c, [id]: !c[id] })), []);
@@ -140,6 +170,7 @@ export default function App() {
   const mainContent = useMemo(() => {
     if (status === "streaming") return <LoadingTicket streamedText={streamedText} onCancel={cancel} />;
     if (status === "error") return <ErrorState error={error} onRetry={handleRetry} />;
+    if (status === "choosing") return <RecipeVariationPicker variations={variations} onSelect={handleSelectVariation} />;
     if (status === "done" && recipe) {
       return (
         <RecipeTicket
@@ -156,25 +187,59 @@ export default function App() {
           onRedo={redo}
           canUndo={canUndo}
           canRedo={canRedo}
+          onBackToVariations={variations.length > 1 ? backToVariations : null}
         />
       );
     }
     return <EmptyState />;
-  }, [status, streamedText, recipe, error, checked, servings, isBusy, cancel, handleRetry, handleRefine, handleApplySwap, toggleIngredient, toggleStep, undo, redo, canUndo, canRedo]);
+  }, [
+    status,
+    streamedText,
+    variations,
+    recipe,
+    error,
+    checked,
+    servings,
+    isBusy,
+    cancel,
+    handleRetry,
+    handleRefine,
+    handleApplySwap,
+    handleSelectVariation,
+    toggleIngredient,
+    toggleStep,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    backToVariations,
+  ]);
 
   return (
     <div className="app">
+      <AnimatedBackground />
       <a className="skip-link" href="#main-content">
         Skip to recipe
       </a>
       <header className="app__topbar">
-        <span className="app__brand mono">fridge → recipe</span>
+        <div className="app__brand-group">
+          <Logo size={26} />
+          <ProviderBadge />
+        </div>
         <div className="app__topbar-actions">
           <button type="button" className="btn btn--ghost app__shortcuts-btn" onClick={() => setShortcutsOpen(true)} aria-label="Keyboard shortcuts">
             <span className="mono">?</span>
           </button>
-          <button type="button" className="btn btn--ghost app__history-btn" onClick={() => setHistoryOpen(true)}>
-            History {sessions.length > 0 && <span className="mono">({sessions.length})</span>}
+          <button
+            type="button"
+            className="btn btn--ghost app__history-btn"
+            onClick={() => setHistoryOpen(true)}
+            aria-label={`History${sessions.length > 0 ? ` (${sessions.length})` : ""}`}
+          >
+            <span className="app__history-icon" aria-hidden="true">
+              🕐
+            </span>
+            <span className="app__history-label">History</span> {sessions.length > 0 && <span className="mono">({sessions.length})</span>}
           </button>
           <ThemeToggle theme={theme} onToggle={() => setTheme((t) => (t === "dark" ? "light" : "dark"))} />
         </div>

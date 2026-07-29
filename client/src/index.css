@@ -1,10 +1,39 @@
 :root {
-  --paper: #f3efe4;
-  --paper-dim: #e9e3d2;
-  --card: #fffdf8;
-  --ink: #2b2621;
-  --ink-soft: #6b6255;
-  --line: #d8cfb8;
+  /* Default: "chef's kitchen at night" — warm charcoal + gold accent. */
+  --paper: #17130f;
+  --paper-dim: #100d0a;
+  --card: #221b14;
+  --ink: #f3e9d8;
+  --ink-soft: #b5a68b;
+  --line: #3c3122;
+  --herb: #74ac81;
+  --herb-dim: #8fc19b;
+  --herb-tint: #23301f;
+  --paprika: #e2825c;
+  --paprika-tint: #3b2519;
+  --butter: #e4c267;
+  --butter-tint: #3a2e14;
+  --gold: #ddac53;
+  --gold-dim: #f0c26e;
+  --gold-tint: rgba(221, 172, 83, 0.14);
+  --gold-strong: #f4c869;
+  --herb-solid: #2f5b3d; /* fixed, not theme-adaptive — for white text that must stay readable in both themes */
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.4);
+  --radius: 6px;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --font-hand: "Caveat", cursive;
+}
+
+[data-theme="light"] {
+  /* Alternative: parchment chef's menu, daylight kitchen. */
+  --paper: #f6efe1;
+  --paper-dim: #ece0c9;
+  --card: #fffbf3;
+  --ink: #2a2118;
+  --ink-soft: #7c6d56;
+  --line: #ddcfab;
   --herb: #3f6b4f;
   --herb-dim: #345a42;
   --herb-tint: #e3ebe2;
@@ -12,28 +41,11 @@
   --paprika-tint: #f6e4de;
   --butter: #d9a441;
   --butter-tint: #f7ecd3;
+  --gold: #a9781f;
+  --gold-dim: #8c631a;
+  --gold-tint: rgba(169, 120, 31, 0.13);
+  --gold-strong: #8c631a;
   --shadow: 0 1px 2px rgba(43, 38, 33, 0.06), 0 8px 24px rgba(43, 38, 33, 0.08);
-  --radius: 4px;
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --font-body: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
-}
-
-[data-theme="dark"] {
-  --paper: #1c1a17;
-  --paper-dim: #14120f;
-  --card: #24211c;
-  --ink: #ece6d9;
-  --ink-soft: #a49b89;
-  --line: #3c362c;
-  --herb: #6ba57f;
-  --herb-dim: #82bb96;
-  --herb-tint: #22302a;
-  --paprika: #e07a5f;
-  --paprika-tint: #3a2620;
-  --butter: #e0b95b;
-  --butter-tint: #382e19;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -81,7 +93,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--herb);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -102,6 +114,97 @@ button {
 ::selection {
   background: var(--herb);
   color: var(--card);
+}
+
+/* ---------- Logo ---------- */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gold);
+}
+.logo__mark {
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(221, 172, 83, 0.25));
+}
+.logo__wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1;
+}
+.logo__word {
+  color: var(--ink);
+}
+.logo__word--accent {
+  color: var(--gold);
+  font-style: italic;
+}
+.logo__arrow {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* ---------- Ambient background ---------- */
+/* One static warm glow (like stove light against a kitchen wall at night)
+   plus a few curling steam wisps — no floating gradient blobs. Motion is
+   used only where the subject actually calls for it. */
+
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-bg__glow {
+  position: absolute;
+  bottom: -30%;
+  left: 50%;
+  width: 130vw;
+  height: 60vh;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, var(--gold-tint) 0%, transparent 70%);
+  opacity: 0.6;
+}
+[data-theme="light"] .ambient-bg__glow {
+  opacity: 0.4;
+}
+
+.ambient-bg__steam {
+  position: absolute;
+  bottom: 8%;
+  width: 3px;
+  border-radius: 100px;
+  background: linear-gradient(to top, transparent, var(--ink-soft), transparent);
+  opacity: 0;
+  animation: steam-curl 8s ease-in infinite;
+}
+.ambient-bg__steam--1 {
+  left: 16%;
+  height: 130px;
+  animation-delay: 0s;
+}
+.ambient-bg__steam--2 {
+  left: 52%;
+  height: 170px;
+  animation-delay: 2.8s;
+}
+.ambient-bg__steam--3 {
+  left: 80%;
+  height: 110px;
+  animation-delay: 5.2s;
+}
+@keyframes steam-curl {
+  0% { opacity: 0; transform: translate(0, 0) scaleY(0.6); }
+  20% { opacity: 0.16; }
+  60% { transform: translate(10px, -90px) scaleY(1.05); }
+  80% { opacity: 0.06; }
+  100% { opacity: 0; transform: translate(-6px, -170px) scaleY(1.3); }
 }
 
 /* ---------- Scrollbars ---------- */

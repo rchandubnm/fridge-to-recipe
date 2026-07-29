@@ -1,3 +1,6 @@
+import { useEffect, useRef } from "react";
+import { useFocusTrap } from "../hooks/useFocusTrap.js";
+
 const SHORTCUTS = [
   ["g", "Focus the ingredients input"],
   ["/", "Focus the refine-recipe input"],
@@ -10,9 +13,23 @@ const SHORTCUTS = [
 ];
 
 export default function ShortcutsModal({ onClose }) {
+  const closeBtnRef = useRef(null);
+  const previouslyFocusedRef = useRef(null);
+  const modalRef = useRef(null);
+
+  useFocusTrap(modalRef, true);
+
+  useEffect(() => {
+    previouslyFocusedRef.current = document.activeElement;
+    closeBtnRef.current?.focus();
+    return () => {
+      previouslyFocusedRef.current?.focus?.();
+    };
+  }, []);
+
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal modal--shortcuts" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
+      <div className="modal modal--shortcuts" ref={modalRef} role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
         <h3>Keyboard shortcuts</h3>
         <dl className="shortcuts-list">
           {SHORTCUTS.map(([key, desc]) => (
@@ -22,7 +39,7 @@ export default function ShortcutsModal({ onClose }) {
             </div>
           ))}
         </dl>
-        <button type="button" className="btn btn--primary" onClick={onClose}>
+        <button type="button" className="btn btn--primary" ref={closeBtnRef} onClick={onClose}>
           Close
         </button>
       </div>

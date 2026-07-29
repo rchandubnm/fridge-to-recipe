@@ -1,11 +1,11 @@
+import Mascot from "./Mascot.jsx";
+
 export default function EmptyState() {
   return (
     <div className="empty-state">
-      <div className="empty-state__mark" aria-hidden="true">
-        ✳
-      </div>
-      <h2>Your recipe ticket prints here</h2>
-      <p>Fill out what's in your fridge on the left, and a full recipe — ingredients, steps, and swaps — will appear as it's written.</p>
+      <Mascot pose="idle" size={92} className="empty-state__mascot" />
+      <h2>Nothing's cooking yet</h2>
+      <p>Tell it what's rattling around your fridge on the left — three different ways to cook it will show up right here.</p>
     </div>
   );
 }

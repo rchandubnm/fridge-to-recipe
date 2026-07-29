@@ -1,6 +1,8 @@
 /* ---------- Shell & topbar ---------- */
 
 .app {
+  position: relative;
+  z-index: 1;
   min-height: 100%;
   display: flex;
   flex-direction: column;
@@ -18,11 +20,24 @@
   border-bottom: 1px solid var(--line);
 }
 
-.app__brand {
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: lowercase;
+.app__brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.provider-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 3px 8px;
+  border-radius: 100px;
+  border: 1px solid var(--line);
   color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+.provider-badge--ollama {
+  border-color: var(--herb);
+  color: var(--herb-dim);
+  background: var(--herb-tint);
 }
 
 .app__topbar-actions {
@@ -33,6 +48,11 @@
 
 .app__history-btn {
   font-size: 13px;
+}
+.app__history-icon {
+  margin-right: 5px;
+  font-size: 12px;
+  opacity: 0.75;
 }
 
 .theme-toggle {
@@ -49,7 +69,7 @@
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
 .theme-toggle:hover {
-  border-color: var(--herb);
+  border-color: var(--gold);
   transform: rotate(-12deg);
 }
 
@@ -107,11 +127,11 @@
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
-  border-radius: var(--radius);
-  padding: 11px 18px;
+  border-radius: 3px;
+  padding: 11px 20px;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: transform 0.1s ease, opacity 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.1s ease, opacity 0.15s ease, background-color 0.15s ease, box-shadow 0.2s ease;
 }
 .btn:active {
   transform: scale(0.97);
@@ -122,11 +142,16 @@
   transform: none;
 }
 .btn--primary {
-  background: var(--herb);
-  color: #fff;
+  position: relative;
+  background: var(--gold);
+  color: #201705;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15) inset, 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 .btn--primary:hover:not(:disabled) {
-  background: var(--herb-dim);
+  background: var(--gold-dim);
+}
+.btn--primary:active:not(:disabled) {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2) inset;
 }
 .btn--ghost {
   background: transparent;
@@ -134,7 +159,8 @@
   color: var(--ink);
 }
 .btn--ghost:hover:not(:disabled) {
-  border-color: var(--ink-soft);
+  border-color: var(--gold);
+  color: var(--gold-dim);
 }
 
 /* ---------- Order pad ---------- */
@@ -157,7 +183,7 @@
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--herb);
+  color: var(--gold-dim);
   margin-bottom: 6px;
 }
 
@@ -204,7 +230,7 @@
 
 .order-pad__textarea:focus,
 .order-pad__input:focus {
-  border-color: var(--herb);
+  border-color: var(--gold);
 }
 
 .order-pad__input {
@@ -238,10 +264,8 @@
   color: var(--ink-soft);
 }
 
-.empty-state__mark {
-  font-size: 28px;
-  color: var(--herb);
-  margin-bottom: 12px;
+.empty-state__mascot {
+  margin-bottom: 14px;
 }
 
 .empty-state h2 {
@@ -306,11 +330,60 @@
   line-height: 1.08;
 }
 
+.ticket__back-link {
+  display: inline-block;
+  margin-top: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
+  color: var(--gold-dim);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ticket__back-link:hover {
+  color: var(--gold);
+}
+
 .ticket__description {
   margin: 10px 0 0;
   color: var(--ink-soft);
   font-size: 14.5px;
   max-width: 62ch;
+}
+
+.chef-note {
+  position: relative;
+  display: inline-block;
+  max-width: 42ch;
+  margin: 14px 0 4px;
+  padding: 10px 16px 10px 14px;
+  background: var(--butter-tint);
+  border-radius: 2px;
+  transform: rotate(-1.6deg);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
+}
+.chef-note__pin {
+  position: absolute;
+  top: -7px;
+  left: 18px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--paprika);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+  transform: rotate(-8deg);
+}
+.chef-note__text {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 1.25;
+  color: #4a3a1c;
+}
+[data-theme="dark"] .chef-note__text {
+  color: #f0dfb8;
 }
 
 .ticket__meta {
@@ -406,8 +479,44 @@
 }
 @keyframes value-bump {
   0% { transform: scale(1); }
-  40% { transform: scale(1.14); color: var(--herb); }
+  40% { transform: scale(1.14); color: var(--gold-dim); }
   100% { transform: scale(1); }
+}
+
+.checklist-wrap {
+  position: relative;
+}
+
+.particle-burst {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.particle-burst__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: var(--gold-dim);
+  opacity: 0;
+  animation: particle-fly 0.65s ease-out forwards;
+}
+@keyframes particle-fly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 18px)) scale(0.3);
+  }
 }
 
 .checklist {
@@ -426,9 +535,23 @@
   padding: 10px 12px;
   border-bottom: 1px dashed var(--line);
   background: var(--card);
-  animation: item-in 0.32s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-  animation-delay: calc(var(--stagger, 0) * 45ms);
+  animation: fridge-toss 0.42s cubic-bezier(0.2, 0.75, 0.35, 1) both;
+  animation-delay: calc(var(--stagger, 0) * 55ms);
   transition: background-color 0.2s ease;
+}
+@keyframes fridge-toss {
+  0% {
+    opacity: 0;
+    transform: translate(-26px, -16px) rotate(-10deg) scale(0.75);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(3px, 2px) rotate(2deg) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
 }
 .checklist__item:last-child {
   border-bottom: none;
@@ -452,7 +575,7 @@
 }
 .checklist__label {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   flex: 1;
   min-width: 0;
@@ -485,8 +608,8 @@
   transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .checklist__label input[type="checkbox"]:checked {
-  background: var(--herb);
-  border-color: var(--herb);
+  background: var(--herb-solid);
+  border-color: var(--herb-solid);
 }
 .checklist__label input[type="checkbox"]:checked::after {
   transform: rotate(-45deg) scale(1);
@@ -530,64 +653,83 @@
   filter: brightness(0.95);
 }
 
-.steps {
+.process {
   list-style: none;
   margin: 0;
   padding: 0;
-  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 4px 6px;
+  align-items: start;
 }
-.steps__item {
+.process__item {
+  display: contents;
+}
+.process-card {
+  position: relative;
   display: flex;
-  gap: 14px;
-  padding: 12px 0;
-  border-bottom: 1px dashed var(--line);
-  animation: item-in 0.32s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-  animation-delay: calc(var(--stagger, 0) * 55ms);
-}
-.steps__item:last-child {
-  border-bottom: none;
-}
-.steps__marker {
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
   background: var(--card);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 10px 12px;
   cursor: pointer;
+  font-family: inherit;
+  animation: item-in 0.34s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: calc(var(--stagger, 0) * 70ms);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.process-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+  box-shadow: var(--shadow);
+}
+.process-card__index {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+.process-card__done-badge {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--herb-solid);
+  color: #fff;
+  font-size: 12px;
   display: grid;
   place-items: center;
-  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+  animation: sticker-pop 0.3s cubic-bezier(0.3, 1.6, 0.4, 1) both;
 }
-.steps__marker:active {
-  transform: scale(0.88);
-}
-.steps__item--checked .steps__marker {
-  background: var(--herb);
-  border-color: var(--herb);
-  color: #fff;
-}
-.steps__item--checked .steps__content p {
-  color: var(--ink-soft);
-  text-decoration: line-through;
-  transition: color 0.2s ease;
-}
-.steps__content {
-  padding-top: 3px;
-}
-.steps__content p {
+.process-card__text {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.55;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink);
 }
-.steps__timer {
-  display: inline-block;
-  margin-top: 6px;
-  font-size: 11.5px;
-  color: var(--herb-dim);
+.process-card__timer {
+  font-size: 10.5px;
+  color: var(--gold-dim);
+}
+.process-card--done {
+  background: var(--paper-dim);
+}
+.process-card--done .process-card__text {
+  text-decoration: line-through;
+  color: var(--ink-soft);
+}
+.process-card--done .sticker {
+  filter: grayscale(0.4) opacity(0.75);
+}
+.process__connector {
+  display: none;
 }
 
 .ticket__barcode {
@@ -615,29 +757,17 @@
   text-align: center;
   gap: 16px;
 }
-.loading-stamp {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
+.loading-mascot {
+  animation: mascot-stir 1.6s ease-in-out infinite;
+}
+@keyframes mascot-stir {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+.loading-caption {
+  font-size: 12.5px;
   color: var(--ink-soft);
-}
-.loading-stamp__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--herb);
-  animation: pulse 1.1s ease-in-out infinite;
-}
-.loading-stamp__dot:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.loading-stamp__dot:nth-child(3) {
-  animation-delay: 0.3s;
-}
-@keyframes pulse {
-  0%, 100% { opacity: 0.25; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1); }
+  letter-spacing: 0.02em;
 }
 .loading-preview {
   font-size: 12.5px;
@@ -675,17 +805,8 @@
   padding-top: 34px;
   padding-bottom: 34px;
 }
-.error-stamp {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--paprika);
-  border: 2px solid var(--paprika);
-  border-radius: 4px;
-  padding: 3px 12px;
-  transform: rotate(-4deg);
-  margin-bottom: 14px;
+.error-mascot {
+  margin-bottom: 10px;
 }
 .ticket--error h2 {
   font-size: 20px;
@@ -727,7 +848,7 @@
   color: var(--ink);
 }
 .refine-bar__input:focus {
-  border-color: var(--herb);
+  border-color: var(--gold);
 }
 .refine-bar__chips {
   display: flex;
@@ -758,8 +879,7 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(20, 18, 15, 0.45);
-  backdrop-filter: blur(2px);
+  background: rgba(14, 12, 9, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -817,8 +937,7 @@
 .history-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(20, 18, 15, 0.35);
-  backdrop-filter: blur(2px);
+  background: rgba(14, 12, 9, 0.5);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
@@ -922,7 +1041,7 @@
   position: absolute;
   left: -999px;
   top: 0;
-  background: var(--herb);
+  background: var(--herb-solid);
   color: #fff;
   padding: 10px 16px;
   border-radius: 0 0 4px 0;
@@ -935,26 +1054,32 @@
 
 /* ---------- Completion stamp ---------- */
 
-.completion-stamp {
+.completion-banner {
   position: absolute;
-  top: 22px;
-  right: clamp(16px, 4vw, 34px);
+  top: 14px;
+  right: clamp(14px, 4vw, 30px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: stamp-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.3);
+}
+.completion-stamp {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--herb);
   border: 2px solid var(--herb);
   border-radius: 4px;
-  padding: 4px 10px;
+  padding: 3px 9px;
   transform: rotate(4deg);
-  animation: stamp-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1.4);
   background: var(--herb-tint);
+  white-space: nowrap;
 }
 @keyframes stamp-in {
-  from { opacity: 0; transform: rotate(4deg) scale(1.6); }
-  to { opacity: 1; transform: rotate(4deg) scale(1); }
+  from { opacity: 0; transform: scale(1.4); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 /* ---------- Masthead version controls ---------- */
@@ -978,8 +1103,8 @@
   line-height: 1;
 }
 .ticket__version-btn:hover:not(:disabled) {
-  border-color: var(--herb);
-  color: var(--herb-dim);
+  border-color: var(--gold);
+  color: var(--gold-dim);
 }
 .ticket__version-btn:disabled {
   opacity: 0.3;
@@ -1056,9 +1181,9 @@
   text-transform: lowercase;
 }
 .chip--active {
-  background: var(--herb-tint);
-  border-color: var(--herb);
-  color: var(--herb-dim);
+  background: var(--gold-tint);
+  border-color: var(--gold);
+  color: var(--gold-dim);
 }
 .checklist__all-done {
   text-align: center;
@@ -1115,49 +1240,309 @@
 }
 
 /* ---------- Toasts ---------- */
+/* Styled as a small order chit sliding in from the corner — reuses the
+   same monospace/left-accent-bar language as the ticket, rather than the
+   generic centered rounded-pill toast pattern. */
 
 .toast-stack {
   position: fixed;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  left: 50%;
-  transform: translateX(-50%);
+  right: 20px;
   display: flex;
   flex-direction: column-reverse;
   gap: 8px;
   z-index: 80;
-  align-items: center;
+  align-items: flex-end;
   pointer-events: none;
 }
 .toast {
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 13px;
-  padding: 10px 18px;
-  border-radius: 100px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 10px 16px;
+  border-radius: 2px;
   box-shadow: var(--shadow);
-  animation: toast-in 0.25s cubic-bezier(0.2, 0.8, 0.3, 1), toast-out 0.25s ease 2.3s forwards;
-  white-space: nowrap;
+  animation: toast-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1), toast-out 0.25s ease 2.3s forwards;
+  max-width: 280px;
 }
 .toast--error {
-  background: var(--paprika);
-  color: #fff;
+  border-left-color: var(--paprika);
 }
 @keyframes toast-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 @keyframes toast-out {
-  to { opacity: 0; transform: translateY(6px); }
+  to { opacity: 0; transform: translateX(10px); }
+}
+
+/* ---------- Variation picker ---------- */
+
+.variation-picker__head {
+  text-align: center;
+  max-width: 56ch;
+  margin: 0 auto 26px;
+}
+.variation-picker__eyebrow {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 8px;
+}
+.variation-picker__head h2 {
+  font-size: clamp(24px, 3.4vw, 32px);
+  margin-bottom: 8px;
+}
+.variation-picker__head p {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.variation-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.variation-card {
+  position: relative;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  animation: item-in 0.36s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: calc(var(--stagger, 0) * 90ms);
+}
+.variation-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+  box-shadow: 0 8px 28px rgba(221, 172, 83, 0.18);
+}
+.variation-card__cuisine {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+}
+.variation-card h3 {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.variation-card p {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  flex: 1;
+}
+.variation-card__meta,
+.variation-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.variation-card__cta {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold-dim);
+}
+
+/* ---------- Photo ingredient picker ---------- */
+
+.photo-picker {
+  margin-bottom: 4px;
+}
+.photo-picker__btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border: 1.5px dashed var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.photo-picker__btn:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold-dim);
+}
+.photo-picker__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.photo-picker__mascot {
+  filter: none;
+}
+.photo-picker__preview {
+  margin-top: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.photo-picker__preview img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.photo-picker__error {
+  font-size: 12px;
+  color: var(--paprika);
+  line-height: 1.4;
+  margin: 2px 0 0;
+}
+.photo-picker__error button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--gold-dim);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.detected-chips {
+  margin-bottom: 4px;
+}
+.detected-chips__label {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+.detected-chips__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.detected-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--gold-tint);
+  border: 1px solid var(--gold);
+  border-radius: 100px;
+  padding: 3px 8px 3px 3px;
+  font-size: 12px;
+  color: var(--ink);
+  animation: sticker-pop 0.3s cubic-bezier(0.3, 1.6, 0.4, 1) both;
+}
+.detected-chip .sticker {
+  box-shadow: none;
+}
+.detected-chip button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+}
+.detected-chip button:hover {
+  color: var(--paprika);
+}
+
+/* ---------- Mascot ---------- */
+
+.mascot {
+  display: block;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.15));
+}
+
+/* ---------- Sticker system ---------- */
+/* "Die-cut sticker" look: a solid halo ring (mimicking the white/cream
+   border real stickers are cut with), a soft drop shadow for lift, a fixed
+   per-item tilt (deterministic, not random-on-render), and a bouncy pop-in
+   entrance. Used for ingredient icons and the cooking-process steps. */
+
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 32%;
+  background: var(--card);
+  box-shadow: 0 0 0 3px var(--card), 0 3px 0 rgba(0, 0, 0, 0.12), 0 5px 10px rgba(0, 0, 0, 0.18);
+  transform: rotate(var(--tilt, 0deg));
+  animation: sticker-pop 0.5s cubic-bezier(0.3, 1.6, 0.4, 1) both;
+  animation-delay: var(--sticker-delay, 0ms);
+}
+.sticker svg {
+  width: 82%;
+  height: 82%;
+}
+@keyframes sticker-pop {
+  0% { opacity: 0; transform: rotate(var(--tilt, 0deg)) scale(0.2); }
+  65% { opacity: 1; transform: rotate(var(--tilt, 0deg)) scale(1.12); }
+  100% { opacity: 1; transform: rotate(var(--tilt, 0deg)) scale(1); }
+}
+
+.sticker--interactive {
+  transition: transform 0.18s ease;
+}
+.process-card:hover .sticker--interactive {
+  animation: sticker-wiggle 0.5s ease;
+}
+@keyframes sticker-wiggle {
+  0%, 100% { transform: rotate(var(--tilt, 0deg)); }
+  25% { transform: rotate(calc(var(--tilt, 0deg) - 8deg)); }
+  75% { transform: rotate(calc(var(--tilt, 0deg) + 8deg)); }
 }
 
 /* ---------- Small screens ---------- */
+
+/* Narrowest phones (320-375px): the topbar's logo + badge + three action
+   buttons genuinely don't fit at once. Drop the least-essential pieces
+   (provider badge, "History" text label) rather than let it overflow or
+   wrap awkwardly — the icons/counts alone still convey what's needed. */
+@media (max-width: 380px) {
+  .provider-badge {
+    display: none;
+  }
+  .app__history-label {
+    display: none;
+  }
+  .app__topbar-actions {
+    gap: 4px;
+  }
+  .app__brand-group {
+    gap: 6px;
+  }
+}
 
 @media (max-width: 480px) {
   .app__topbar {
     padding: 12px 16px;
   }
-  .app__brand {
-    font-size: 11.5px;
+  .logo__wordmark {
+    font-size: 15px;
   }
   .order-pad {
     padding: 18px;
@@ -1171,15 +1556,17 @@
   .refine-bar__form .btn {
     width: 100%;
   }
+  .process {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
   .checklist__item {
     flex-wrap: wrap;
   }
   .swap-btn {
     margin-left: 26px;
   }
-  .completion-stamp {
+  .completion-banner {
     position: static;
-    display: inline-block;
     margin-bottom: 12px;
   }
   .ticket__masthead {

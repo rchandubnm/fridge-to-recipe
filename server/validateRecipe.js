@@ -84,6 +84,7 @@ export function validateRecipe(candidate) {
     prepTime: isFiniteNumber(candidate.prepTime) ? candidate.prepTime : null,
     cookTime: isFiniteNumber(candidate.cookTime) ? candidate.cookTime : null,
     difficulty: candidate.difficulty ?? null,
+    cuisine: typeof candidate.cuisine === "string" ? candidate.cuisine.trim() : null,
     tags: Array.isArray(candidate.tags) ? candidate.tags.filter(isNonEmptyString).slice(0, 6) : [],
     ingredients: candidate.ingredients.map((ing, i) => ({
       id: `ing-${i}`,
@@ -109,6 +110,7 @@ export function validateRecipe(candidate) {
           }))
       : [],
     nutrition: normalizeNutrition(candidate.nutrition),
+    chefNote: isNonEmptyString(candidate.chefNote) ? candidate.chefNote.trim() : null,
   };
 
   return { ok: true, recipe };
@@ -131,16 +133,114 @@ function normalizeNutrition(n) {
 }
 
 /**
+ * Validates the multi-recipe response shape used by /generate-recipe:
+ * { "recipes": [ <recipe>, <recipe>, <recipe> ] }, 1-3 items, each validated
+ * with the same rules as a single recipe. Errors are prefixed with the
+ * recipe's index so a repair retry can point the model at the exact one
+ * that needs fixing rather than resending everything.
+ */
+export function validateRecipeSet(candidate) {
+  if (typeof candidate !== "object" || candidate === null || Array.isArray(candidate)) {
+    return { ok: false, errors: ["Top-level response is not a JSON object."] };
+  }
+  if (!Array.isArray(candidate.recipes) || candidate.recipes.length === 0) {
+    return { ok: false, errors: ["'recipes' must be a non-empty array."] };
+  }
+  if (candidate.recipes.length > 3) {
+    candidate.recipes = candidate.recipes.slice(0, 3); // tolerate the model over-delivering rather than rejecting
+  }
+
+  const errors = [];
+  const recipes = [];
+  candidate.recipes.forEach((r, i) => {
+    const result = validateRecipe(r);
+    if (!result.ok) {
+      errors.push(...result.errors.map((e) => `recipes[${i}]: ${e}`));
+    } else {
+      recipes.push(result.recipe);
+    }
+  });
+
+  if (errors.length > 0) {
+    return { ok: false, errors };
+  }
+  return { ok: true, recipes };
+}
+
+/**
+ * Validates the response shape from the vision endpoint:
+ * { "ingredients": ["onion", "eggs", ...] }. Dedupes case-insensitively
+ * and caps the list at 25 — a photo of a packed fridge shouldn't return
+ * an unbounded wall of items.
+ */
+export function validateIngredientList(candidate) {
+  if (typeof candidate !== "object" || candidate === null || Array.isArray(candidate)) {
+    return { ok: false, errors: ["Top-level response is not a JSON object."] };
+  }
+  if (!Array.isArray(candidate.ingredients)) {
+    return { ok: false, errors: ["'ingredients' must be an array."] };
+  }
+
+  const seen = new Set();
+  const ingredients = [];
+  for (const item of candidate.ingredients) {
+    if (!isNonEmptyString(item)) continue;
+    const clean = item.trim().toLowerCase();
+    if (seen.has(clean) || clean.length > 40) continue;
+    seen.add(clean);
+    ingredients.push(clean);
+    if (ingredients.length >= 25) break;
+  }
+
+  return { ok: true, ingredients };
+}
+
+/**
  * Tries to salvage JSON from a model response that may be wrapped in
  * markdown fences or have leading/trailing prose despite instructions.
+ * Uses a proper depth-counting scan (string/escape aware) to find the
+ * matching closing brace, rather than naive indexOf/lastIndexOf — which
+ * would break if trailing commentary or a string value inside the JSON
+ * itself happened to contain a stray "}" character.
  */
 export function extractJson(rawText) {
   const fenced = rawText.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const candidateText = fenced ? fenced[1] : rawText;
+
   const start = candidateText.indexOf("{");
-  const end = candidateText.lastIndexOf("}");
-  if (start === -1 || end === -1 || end < start) {
+  if (start === -1) {
     throw new Error("No JSON object found in model output.");
   }
-  return JSON.parse(candidateText.slice(start, end + 1));
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let i = start; i < candidateText.length; i++) {
+    const ch = candidateText[i];
+
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === "{") {
+      depth++;
+    } else if (ch === "}") {
+      depth--;
+      if (depth === 0) {
+        return JSON.parse(candidateText.slice(start, i + 1));
+      }
+    }
+  }
+
+  throw new Error("No matching closing brace found in model output.");
 }

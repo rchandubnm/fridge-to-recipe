@@ -15,7 +15,9 @@ export default function RefineBar({ onRefine, disabled }) {
 
   return (
     <div className="refine-bar">
-      <p className="refine-bar__label">Want it different? Ask for a change without starting over.</p>
+      <p className="refine-bar__label" id="refine-bar-label">
+        Want it different? Ask for a change without starting over.
+      </p>
       <form onSubmit={submit} className="refine-bar__form">
         <input
           ref={inputRef}
@@ -23,6 +25,7 @@ export default function RefineBar({ onRefine, disabled }) {
           type="text"
           className="refine-bar__input"
           placeholder="e.g. swap the chicken for tofu"
+          aria-labelledby="refine-bar-label"
           disabled={disabled}
         />
         <button type="submit" className="btn btn--primary" disabled={disabled}>

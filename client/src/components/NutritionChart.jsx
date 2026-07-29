@@ -1,9 +1,9 @@
 import { scaleAmount } from "../lib/fractions.js";
 
 const MACROS = [
-  { key: "proteinG", label: "protein", color: "var(--herb)", caloriesPerGram: 4 },
-  { key: "carbsG", label: "carbs", color: "var(--butter)", caloriesPerGram: 4 },
-  { key: "fatG", label: "fat", color: "var(--paprika)", caloriesPerGram: 9 },
+  { key: "proteinG", label: "protein", color: "var(--herb)" },
+  { key: "carbsG", label: "carbs", color: "var(--butter)" },
+  { key: "fatG", label: "fat", color: "var(--paprika)" },
 ];
 
 export default function NutritionChart({ nutrition, baseServings, targetServings }) {

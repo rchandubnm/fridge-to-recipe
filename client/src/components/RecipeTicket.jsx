@@ -6,6 +6,8 @@ import SwapModal from "./SwapModal.jsx";
 import RefineBar from "./RefineBar.jsx";
 import NutritionChart from "./NutritionChart.jsx";
 import ShareButton from "./ShareButton.jsx";
+import Mascot from "./Mascot.jsx";
+import ChefNote from "./ChefNote.jsx";
 
 const DIFFICULTY_LABEL = { easy: "easy", medium: "medium", hard: "involved" };
 
@@ -23,6 +25,7 @@ export default function RecipeTicket({
   onRedo,
   canUndo,
   canRedo,
+  onBackToVariations,
 }) {
   const [activeSwap, setActiveSwap] = useState(null);
   const [shoppingMode, setShoppingMode] = useState(false);
@@ -39,8 +42,9 @@ export default function RecipeTicket({
       <div className="ticket__torn" aria-hidden="true" />
       <div className="ticket__body">
         {allStepsDone && (
-          <div className="completion-stamp" role="status">
-            order complete
+          <div className="completion-banner" role="status">
+            <Mascot pose="cheer" size={56} />
+            <span className="completion-stamp">order complete</span>
           </div>
         )}
 
@@ -65,7 +69,13 @@ export default function RecipeTicket({
         </div>
 
         <h2 className="ticket__title">{recipe.title}</h2>
+        {onBackToVariations && (
+          <button type="button" className="ticket__back-link" onClick={onBackToVariations}>
+            ← see the other options
+          </button>
+        )}
         <p className="ticket__description">{recipe.description}</p>
+        <ChefNote note={recipe.chefNote} />
 
         <div className="ticket__meta">
           {totalTime > 0 && <span className="badge">⏱ {totalTime} min</span>}
