@@ -74,9 +74,7 @@ Serve `client/dist` as static files, and deploy `server/` (Render, Railway, Fly.
 - Ingredient parsing quality depends on the model; very sparse input ("stuff") still produces _a_ recipe rather than refusing, per the assignment's intent, but it won't be a great one.
 - No automated test suite included (out of scope for the ~8 hour budget) — validation was done by manual testing of the happy path, malformed-JSON path (by temporarily feeding the validator bad fixtures), and the missing-API-key path.
 
-## AI-usage note
 
-This project was built collaboratively with Claude (Anthropic), including scaffolding the project structure, the streaming NDJSON protocol between server and client, the hand-written recipe validator, and the ticket-styled UI. Every file was reviewed, and the architecture decisions (server-side proxy for the API key, manual validation over a schema library, request-id-based race protection, localStorage for history) were made deliberately for this brief rather than accepted as defaults. Before submitting, read through `server/index.js`, `server/validateRecipe.js`, and `client/src/hooks/useRecipeGeneration.js` closely — those three files are where the interview questions will concentrate.
 
 ## Time spent
 
